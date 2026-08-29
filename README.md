@@ -1,87 +1,49 @@
-# MHD_Macroscopic_ball_analysis
+# Magnetic particle toolkit
 
-**Macroscopic Tracking of Magnetic Particle Dynamics**  
-Developed for analyzing rotational dynamics of magnetized spheres in viscous fluid under rotating magnetic fields. 
+Image pipeline for **3D rotation of a macroscopic magnetic particle** in viscous fluid under a rotating field. Companion to the MMML papers.
 
----
+- [arXiv 2508.03701](https://arxiv.org/abs/2508.03701)
+- J. Magn. Magn. Mater. **648**, 174079 (2026) · [doi:10.1016/j.jmmm.2026.174079](https://doi.org/10.1016/j.jmmm.2026.174079)
+- Magnetohydrodynamics **61**(4), 447–458 (2025)
 
-##  Overview
-
-This repository provides image processing and vector analysis tools for experiments involving a rotating magnetic sphere inside a glycerin container. The goal is to extract the 3D direction of the magnetic moment over time, and compare it with the applied magnetic field.
-
-It consists of:
-- Frame-by-frame video/image processing to detect the sphere and its dividing line
-- Estimation of the magnetic moment vector direction
-- Comparison with time-synchronized coil field vectors
-
-![Descriptive Alt Text](doc/Detected_ball_momentum.png)
----
-
-##  File Descriptions
-
-### `process_ball_images.py`
-
-**Purpose**: Extracts the orientation of the magnetic moment in each frame from video/image data.
-
-**Input**:
-- A folder containing grayscale images of the sphere, named sequentially like:  
-  `frame_0000.png`, `frame_0001.png`, ..., `frame_NNNN.png`
-
-**What it does**:
-1. Uses Hough Circle Transform to detect the spherical contour.
-2. Identifies the dividing line between the black and white hemispheres.
-3. Extracts a direction vector perpendicular to the dividing line — approximating the magnetic moment.
-4. Stores time-stamped vectors in a CSV or TXT file.
-
-**Output**:
-- A CSV file with columns: `timestamp`, `x`, `y`, `z` (normalized magnetic moment direction vector)
-- Optional debug visualization (e.g., overlays on frames)
+Site: [robertstreize.com](https://robertstreize.com/project.html?repo=MHD_Macroscopic_ball_analysis)
 
 ---
 
-### `align_coil_vector_with_ball.py`
+## What it does
 
-**Purpose**: Aligns the extracted moment vector with the time-synchronized magnetic field applied by the Helmholtz coils.
+From a video of a painted hemisphere, recover a **moment direction per frame**, then the **lag angle** against the Helmholtz field you actually applied.
 
-**Input**:
-- The CSV output from `process_ball_images.py`
-- A second CSV file containing the coil magnetic field vectors for each frame (must be time-aligned)
+```
+frames ──► moment vectors (x,y,z) ──► α(t) vs coil B
+```
 
-**What it does**:
-1. Reads both files and ensures synchronization.
-2. Computes the angle between the magnetic moment vector and the applied field vector (lag angle α).
-3. Optionally computes inclination (θ) and azimuth (ϕ).
-4. Produces plots and data for dynamic analysis.
-
-**Output**:
-- Lag angle over time plot
-- CSV with computed angles
+| Script | Role |
+|---|---|
+| [`scr/process_ball_images.py`](scr/process_ball_images.py) | Contour / hemisphere centre from TIFF frames |
+| [`scr/align_coil_vector_with_ball.py`](scr/align_coil_vector_with_ball.py) | Align moment CSV to coil B CSV |
+| [`lag_angle.py`](lag_angle.py) | New: lag angle + inclination from two vector time series (no OpenCV) |
 
 ---
 
-##  Input File Format
-
-### Frame Images
-- Grayscale PNG or JPG
-- Recommended size: ≥640×480
-- Must show clear division between black/white hemispheres
-- Naming convention: `frame_0000.png`, `frame_0001.png`, etc.
-
-###  Magnetic Field File
-- CSV format
-- Columns: `timestamp`, `Bx`, `By`, `Bz`
-- Units: typically in microteslas or milliteslas
-- Must be **time-synchronized** with video
-
-### Frame Timing
-- Frame rate is assumed **constant** (default: 30 fps)
-- Adjust `process_ball_images.py` to match your actual frame rate if different
-
----
-
-##  Installation
-
-Install dependencies:
+## Lag angle without the camera
 
 ```bash
-pip install numpy opencv-python pandas matplotlib
+python3 lag_angle.py --moment moment.csv --field field.csv
+```
+
+Both CSVs: `timestamp,x,y,z` (or `t,Bx,By,Bz`). Prints mean α and writes `lag.csv`.
+
+This is the number the papers care about — how far the moment trails the driving field.
+
+---
+
+## Install
+
+```bash
+pip install -r requirements.txt
+```
+
+Frames: grayscale, clear black/white split, `frame_0000.png`… Field CSV must be time-aligned with the video.
+
+MIT · Roberts Treize · MMML Lab, University of Latvia
