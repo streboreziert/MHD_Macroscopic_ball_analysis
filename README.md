@@ -6,7 +6,7 @@ Image pipeline for **3D rotation of a macroscopic magnetic particle** in viscous
 - J. Magn. Magn. Mater. **648**, 174079 (2026) · [doi:10.1016/j.jmmm.2026.174079](https://doi.org/10.1016/j.jmmm.2026.174079)
 - Magnetohydrodynamics **61**(4), 447–458 (2025)
 
-Site: [robertstreize.com](https://robertstreize.com/project.html?repo=MHD_Macroscopic_ball_analysis)
+Site: [robertstreize.com](https://robertstreize.com)
 
 ---
 
