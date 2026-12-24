@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mhd-macroscopic-ball-analysis"
+version = "1.1.0"
+description = "Orientation of a magnetic ball from video and its lag behind a rotating field"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Roberts Treize" }]
+dependencies = ["numpy", "opencv-python", "pandas", "pillow", "rembg[cpu]"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["ball_analysis"]
+
+[tool.ruff]
+line-length = 120
+src = [".", "scripts"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP", "W"]
